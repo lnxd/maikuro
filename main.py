@@ -1,48 +1,19 @@
-import os, sys
-import aiml
-from config import Config
-
-################### GLOBALS###################
-global tts
-global cfg
-global k
-global FatalError
-
-global brainAddr
-global progVer
-global brainVer
-global dontListen
-global alarmOn
-global AlarmTimeSet
-global input_since
-global sav_var
-global DEBUG
-global DEBUGAL
-
-global OPServerName
-global OPTTSVoice
-global OPDeveloper
-global OPEdition
-global OPloopSock
-global OPSpeechInp
-global OPWeatherUrl
-
-global ex_username
-global ex_password
-
-global AIName
-global AIGender
-global AIInstructor
-global AIInstructorGender
-global AIFirstRun
-global AIUserTitle
-
 print 'Initiating...'
+import os, sys, aiml, pyTTS, WConio
+
+global tts, cfg,k, FatalError, resp, brainAddr, progVer, brainVer, dontListen
+global alarmOn, AlarmTimeSet, input_since, sav_var, DEBUG, DEBUGAL, OPServerName
+global OPTTSVoice, OPDeveloper, OPEdition, OPloopSock, OPSpeechInp, OPWeatherUrl
+global ex_username, ex_password, AIName, AIGender, AIInstructor
+global AIInstructorGender, AIFirstRun, AIUserTitle
+
+from config import Config
+tts = pyTTS.Create()
 
 FatalError = 'A fatal error has occured. Exiting.'
-alarmOn = True
+alarmOn = False
 DEBUG = False
-DEBUGAL = False
+DEBUGAL = True
 input_since = False
 ex_username = ""
 ex_password = ""
@@ -92,9 +63,9 @@ def disp(): #Display
         setColRed()
         print '           *                   >>>DEBUG MODE ENABLED<<<             *'
     # display
-    setColLGreen()
+    setColBlue()
     print '           **********************************************************'
-    print '           *                 Kage Version ', progVer, '             *'
+    print '           *                    Kage Version ', progVer, '                 *'
     if DEBUG == True:
         setColRed()
         print '           *                   Speech rate =', tts.Rate, '                     *'
@@ -102,7 +73,7 @@ def disp(): #Display
         print tts.GetVoiceNames()
         setColLGreen()
     print '           *                                                        *'
-    print '           *                 Coded By', OPDeveloper, '2010-2012                 *'
+    print '           *           Coded By', OPDeveloper, '2010-2012         *'
     print '           *             Instructed By', AIInstructor, '           *'
     print '           **********************************************************'
 
@@ -120,17 +91,19 @@ def brainExtract(): #Extract Brain
             except:
                 print 'Failed to copy required data. Error fatal.'
                 sys.exit(1)
-        k.learn("load.ax")
-        k.respond("load aiml b")
+            print 'A major error has occured...'
+            os.sys('pause')
+        k.learn(brainAddr)
+        k.respond("LOAD MAIN BRAIN")
         k.saveBrain("main.ax")
     elif os.path.isfile("main.ax"):
         k.loadBrain("main.ax")
 
-    try:
+    """try:
         pass  # folder delete command removed before publishing
     except:
         print 'Failed to remove brain directory. Error possibly fatal.'
-        sys.exit(1)
+        sys.exit(1)"""
  
 def load(): #Load
     print "Configuring external control..."
@@ -140,14 +113,19 @@ def load(): #Load
         k
     print
     print 'Initiating TTS...'
-    tts.Volume = 0
-    tts.Speak('Sound Test...')
+    #tts.Volume = 0
+    #tts.Speak('Sound Test...')
     print
     brainExtract()
     disp()
     k.respond("My name is Alex.")
+    print
+    print
+    print
+    setColLGreen()
     resp = k.respond("Hello")
     print resp
+    print
     if sound_on == True:
         tts.Speak(resp)
 
@@ -175,6 +153,18 @@ def powerdown(): #Exit
         pass  # shutdown command removed before publishing
     setColBlue()
 
+def response(resp):
+    disp()
+    setColDGreen()
+    print
+    print usrInp
+    print
+    setColLGreen()
+    print resp
+    print
+    if sound_on == True:
+        tts.Speak(resp)
+
 ################################DICTIONARY FUNCTIONS##############
 
 def external_ip(): #External IP Retreive
@@ -196,10 +186,20 @@ def day_calc(): #Calculate Day
 def getVersion(): #Retrieve Version
     return 'I am currently running version %s and my brain is version %s.' % (progVer, brainVer)
 
+def callFunction(): #Function
+    print 'Please enter the name of the function you wish to run.'
+    setColDGreen()
+    a = raw_input("> ")
+    if a in locals().keys() and callable(locals()['a']):
+        locals()['a']()
+    else:
+        setColRed()
+        print 'Function not found: %s' %a
+        time.sleep(0.5)
 #                                                                   #
 #####################################################################
 
-def dirErr():
+def dirErr(): #Direction Error
     clear()
     disp()
     setColRed()
@@ -208,7 +208,7 @@ def dirErr():
     print time.strftime("%H:%M:%S: ", time.localtime()), 'Ignored: DirectionError'
     os.system("cd extensions&start /min dir.cmd")
 
-def valErr():
+def valErr(): #Value Error
     clear()
     disp()
     setColRed()
@@ -218,13 +218,56 @@ def valErr():
     print time.strftime("%H:%M:%S: ", time.localtime()), 'Ignored: ValueError'
     os.system("cd extensions&start /min val.cmd")
 
-def ite_err():
+def ite_err(): #Internet Connection Failure
     setColRed
     print time.strftime("%H:%M:%S: ", time.localtime()), 'Error   : Internet Connection Failed'
     os.system('cd extensions&start /min ite.cmd >nul')
     
 #####################################################################
 
+def alarm_first():
+    if alarmOn == True:
+        not_executed = 1
+        AlHo, AlMin = AlarmTimeSet.split(None,1)
+        while(not_executed):
+            dt = list(time.localtime())
+            hour = "%s" % dt[3]
+            minute = "%s" % dt[4]
+            if hour == AlHo and minute == AlMin or DEBUGAL == True:
+                clear()
+                disp()
+                os.system("cd extensions&start /min alm.cmd")
+                clear()
+                disp()
+                setColBlue()
+                wMess = "Good morning %s. I hope you slept well. You have 5 minutes of peace before \nyou have to get up." % AIUserTitle
+                print wMess
+                tts.Speak(wMess)
+                clear()
+                disp()
+                if DEBUGAL == True:
+                    setColRed()
+                    print 'Sleeping 300 seconds..'
+                else:
+                    time.sleep(300)
+                clear()
+                disp()
+                setColBlue()
+                os.system("cd extensions&start /min alm.cmd")
+                resp0 = "Alright, %s. Time to get up." % AIUserTitle
+                resp1 = "%s\n%s" % (weatherA(), weatherB())
+                resp2 = "If you need me for anything just give me a call. Have a good day."
+                resp3 = "I recommend you get out of bed and go and drink a large glass of water. \nThen return here and run the routine script. Quick haste."
+                resp = "%s\n%s\n%s\n%s" % (resp0, resp1, resp2, resp3)
+                print resp
+                tts.Speak(resp)
+                clear()
+                disp()
+                not_executed = 0
+                input_since = False
+
+
+#####################################################################
 def get_ex_command():
     mail.select('INBOX', readonly=True)
     typ, data = mail.search(None, 'ALL')
@@ -273,24 +316,37 @@ def weatherB():
 
 ######################FUNCTION DICTIONARY############################
 
-loopVar1  = ["power down",
+loopVar1 = ["power down",
             "shut down",
             "switch off",
             "bye",
-             "power down"]
+            "power down"]
     
-loopVar2  = ["weather",
-             "what's the weather",
-             "what's the temperature",
-             "is it hot outside",
-             "what the weather",
-             "what the temperature"]
-
-loopVar3  = ["wear",
-             "what wear",
-             "what should I wear",
-             "wear what",
-             "what should i where"]
+loopVar2 = ["weather",
+            "what's the weather",
+            "what's the temperature",
+            "is it hot outside",
+            "what the weather",
+            "what the temperature"]
+loopKey2 = (["weather",
+            "temperature",
+            "hot",
+            "outside",
+            "now",
+            "right",
+            "the"])
+   
+loopVar3 = ["wear",
+            "what should I wear",
+            "wear what",
+            "what should i where"]
+loopKey3 = (["wear",
+             "should",
+             "pants or shorts",
+             "shorts or pants",
+             "today"
+             "pants",
+             "shorts"])
 
 loopVar4 = ["external ip",
             "get ip",
@@ -300,27 +356,47 @@ loopVar4 = ["external ip",
             "what's my ip",
             "what my ip",
             "what's my external ip",
-            "what my external ip"]
+            "what my external ip",
+            "what is my external ip",
+            "what is my ip"]
+loopKey4 = (["external ip",
+             "get",
+             "ip",
+             "retreive",
+             "adress"])
 
 loopVar5 = ["time",
             "what's the time",
-            "what the time"]
+            "what the time",
+            "what is the time"]
 
 loopVar6 = ["date",
             "what's the date",
+            "what the date",
             "what the date"]
 
 loopVar7 = ["day",
-            "what day is it"]
+            "what day is it."
+            "what the day"]
 
 loopVar8 = ["external input"]
 
 #####################################################################
 ##############################SETUP##################################
 
-if not os.path.exists( r'extensions' ):
+setColYellow()
+"""if not os.path.exists( r'extensions' ):
     try:
         pass  # copy and delete commands removed before publishing
+    except:
+        print FatalError
+        sys.exit(1)"""
+
+if not os.path.exists( r'extensions/pycfg.ini' ):
+    print "Configuration file does not exist!"
+    print "Settings Set To Default."
+    try:
+        os.system("cd extensions&start /min cfgmk.cmd")
     except:
         print FatalError
         sys.exit(1)
@@ -329,6 +405,7 @@ configFile = file('extensions/pycfg.ini')
 cfg = Config(configFile)
 
 # get configuration
+k = aiml.Kernel()
 try:
     OPServerName = cfg.OPServer
     OPTTSVoice = cfg.OPTTSVoice
@@ -365,12 +442,14 @@ k.setPredicate("gender",AIInstructorGender)
 global sound_on
 sound_on = False
 
-k = aiml.Kernel()
+
 try:
     os.system("title Kage AI - Loading..")
 except:
     clear()
 disp()
+setColYellow()
+print
 print "Starting up..."
 print
 print "Performing compatability test..."
@@ -383,7 +462,7 @@ if not wincheck() == "Microsoft":
 print "Importing requisites..."
 try:
     import time, urllib, urllib2
-    import imaplib, re, email, pyTTS, feedparser
+    import imaplib, re, email, feedparser
     from threading import Thread
     from xml.dom import minidom
 except:
@@ -396,26 +475,26 @@ except:
     print 'No internet connection...'
     print
 print 'Sampling voice control...'
+print
 try:
     import speech
     print 'VCP activated...'
 except:
     print 'VCP failed to activate...'
 print
-tts = pyTTS.Create()
+print 'Initiate TTS...'
+print
 tts.Rate = -1
 tts.SetVoiceByName('VW Julie')
-load()
-print 'Setting predicates...'
+
+print 'Initiate threads...'
 print
-if not os.path.exists( r'extensions/pycfg.ini' ):
-    print "Configuration file does not exist!"
-    print "Settings Set To Default."
-    try:
-        os.system("cd extensions&start /min cfgmk.cmd")
-    except:
-        print FatalError
-        sys.exit(1)
+from threading import Thread
+if alarmOn == True:
+    Thread(target=alarm_first).start()
+
+load()
+
 
 try:
     os.system("title Kage AI")
@@ -427,30 +506,33 @@ except:
 #####################################################################
 
 while True:
-    usrInp = raw_input("> ")
+    setColDGreen()
+    rawUsrInp = raw_input("> ")
+    usrInp = rawUsrInp.lower()
+    ui_set = set(usrInp.split())
 
     if usrInp in loopVar1:
         powerdown()
 
-    elif usrInp in loopVar2:
+    elif (len(ui_set.intersection(loopKey2)) >= 3 and "what" in ui_set) or usrInp in loopVar2:
         resp = weatherA()
 
-    elif usrInp in loopVar3:
+    elif (len(ui_set.intersection(loopKey3)) >= 3 and ("what" or "should")) or  usrInp in loopVar3:
         resp = weatherB()
 
-    elif usrInp in loopVar4:
+    elif (len(ui_set.intersection(loopKey4)) >= 3 and (("what" or "can") and "my")) or usrInp in loopVar4:
         resp = external_ip()
 
-    elif usrInp in loopVar5:
+    elif "what" in usrInp and "time" in usrInp or usrInp in loopVar5:
         resp = time_calc()
 
-    elif usrInp in loopVar6:
+    elif "what" in usrInp and "date" in usrInp or usrInp in loopVar6:
         resp = date_calc()
 
-    elif usrInp in loopVar7:
+    elif "what" in usrInp and "day" in usrInp or usrInp in loopVar7:
         resp = day_calc()
 
-    elif usrInp in loopVar8:
+    elif "external" in usrInp and "command" in usrInp or usrInp in loopVar8:
         newInp = get_ex_command()
         print newInp
         resp = k.respond(newInp)
@@ -460,10 +542,24 @@ while True:
         tts.Volume = 100
         resp = "I shall now speak aloud."
 
+    elif usrInp == ('alarm test'):
+        alarm_first()
+        
     elif usrInp == ('sound off'):
         sound_on = False
         tts.Volume = 0
         resp = "I shall now be silent."
+
+    elif usrInp == ('debug'):
+        disp()
+        usrInp = '*********'
+        setColDGreen()
+        print
+        print usrInp
+        print
+        setColLGreen()
+        resp = "This function is not yet sampled as active."
+        callFunction()
 
     elif usrInp == ('vcp'):
         newInp = speech.input()
@@ -471,12 +567,6 @@ while True:
         
     elif True:
         resp = k.respond(usrInp)
-
-
-    disp()
-    print
-    print resp
-    if sound_on == True:
-        tts.Speak(resp)
-
+        
+    Thread(target=response(resp)).start()
 #####################################################################
