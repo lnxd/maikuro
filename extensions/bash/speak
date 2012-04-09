@@ -1,0 +1,21 @@
+#!/bin/bash
+
+"""   k-bot-bash-speak   """
+"""                      """
+"""  Speech Recognition  """
+"""  Google Speech API+  """
+"""                      """
+"""       By Alex        """
+"""         2012         """
+
+sh display && echo Listening... && echo [►►►►----20%--------] && rec -V1 message.wav silence 0 1 0:00:10 2% silence 0 1 00:00:05 0% #&> /dev/null
+
+#rec -V1 message.flac -r 16k silence 0 1 0:00:10 2% silence 0 1 00:00:05 0% 
+
+sh display && echo Processing... && echo [►►►►►►►►40%--------] && sox -v 10.0 message.wav message.flac rate 16k #&> /dev/null
+
+sh display && echo Extrapolating... && echo [►►►►►►►►80%►►►►----] && sleep 1 &&wget -q -U "Mozilla/5.0" --post-file message.flac --header="Content-Type: audio/x-flac; rate=16000" -O - "http://www.google.com/speech-api/v1/recognize?lang=en-uk&client=chromium" > message.ret
+
+sh display && echo Thinking... && echo [►►►►►►►►90%►►►►►►--] && cat message.ret | sed 's/.*utterance":"//' | sed 's/","confidence.*//' > message.ax && sleep 1
+
+sh display && echo Tidying... && echo [►►►►►►►►100%►►►►►►►►] && rm message.wav message.flac message.ret
