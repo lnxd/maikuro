@@ -1,3 +1,2 @@
 #! /bin/bash
-cd extensions
-python initiate
+cd extensions && sh initiate

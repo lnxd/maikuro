@@ -17,6 +17,9 @@
 - Personality
 -- Boredom/Entertainment level, custom AIML levels set by integers
 
+- Internet search
+-- Search google and return results
+
 - Human recognition
 -- Facial/body/body part recognition, infared
 -- Dendrite to body.py

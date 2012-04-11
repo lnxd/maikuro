@@ -2,6 +2,9 @@ loopVar1 = ["power down",
             "shut down",
             "switch off",
             "bye",
+            "exit protocol",
+            "protocol",
+            "exit",
             "power down"]
     
 loopVar2 = ["weather",
