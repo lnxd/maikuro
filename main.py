@@ -1,20 +1,62 @@
+from os import system as cmd
+def display(noclear=False):
+    if noclear!=True:
+        cmd("cls")
+    print """          *************************************************************
+          *          ___  ___        _  _                             *
+          *          |  \/  |       (_)| |                            *
+          *          | .  . |  __ _  _ | | __ _   _  _ __  ___        *
+          *          | |\/| | / _` || || |/ /| | | || '__|/ _ \       *
+          *          | |  | || (_| || ||   < | |_| || |  | (_) |      *
+          *          \_|  |_/ \__,_||_||_|\_\ \__,_||_|   \___/       *
+          *                                                           *
+          *                                                           *
+          *              MAIKURO ARTIFICIAL INTELLIGENCE              *
+          *                                                           *
+          *                          Alex                             *
+          *                                                           *
+          *                        ver-0.02                           *
+          *                                                           *
+          *                    Instance: Maikuro                      *
+          *                                                           *
+          *************************************************************
+    """          
+        
+display()
 print "Loading..."
+print "Importing module..."
 
 import aiml
 import user_parse
-from os import system as cmd
+import speech
+import time
+import marshal
+import speak
+import winsound
+import plugins
+from time      import sleep
+from threading import Thread
+from socket    import *
+from crypt     import en as encrypt
+from crypt     import de as decrypt
+from random    import choice as random_choice
+
+print "Setting variables..."
+global debug, k, time_run, entertainment
+debug = False
 k = aiml.Kernel()
 
+print "Loading brain..."
 try:
-    k.loadBrain("standard.brn")
+    k.loadBrain("standard/standard.brn")
 except IOError:
     k.learn("std-startup.xml")
     k.respond("LOAD AIML B")
-    k.saveBrain("standard.brn")
+    k.saveBrain("standard/standard.brn")
 
 k.setBotPredicate("name","Maikuro")
 
-cmd("cls")
+
 
 def login(user_id):
     user_information = user_parse.read_user(user_id)
@@ -34,26 +76,174 @@ def login(user_id):
     favcolor   = user_information[13]
     favmovie   = user_information[14]
     sign       = user_information[15]
-    k.setPredicate("fullname", first_name +" "+ last_name)
-    k.setPredicate("lastname", last_name)
-    k.setPredicate("name", first_name)
-    k.setPredicate("birthday", dob)
-    k.setPredicate("age", age)
-    k.setPredicate("gender", gender)
-    k.setPredicate("location", location)
-    k.setPredicate("job", job)
-    k.setPredicate("nickname", nickname)
-    k.setPredicate("phone", phone)
-    k.setPredicate("email", email)
-    k.setPredicate("mother", mother)
-    k.setPredicate("father", father)
-    k.setPredicate("dog", dog)
-    k.setPredicate("favcolor", favcolor)
-    k.setPredicate("favmovie", favmovie)
-    k.setPredicate("sign", sign)
-    k.setPredicate("haircolor", "brown")
-    k.setPredicate("eyecolor", "brown")
+    k.setPredicate("fullname", first_name +" "+ last_name, user_id)
+    k.setPredicate("lastname", last_name, user_id)
+    k.setPredicate("name", first_name, user_id)
+    k.setPredicate("birthday", dob, user_id)
+    k.setPredicate("age", age, user_id)
+    k.setPredicate("gender", gender, user_id)
+    k.setPredicate("location", location, user_id)
+    k.setPredicate("job", job, user_id)
+    k.setPredicate("nickname", nickname, user_id)
+    k.setPredicate("phone", phone, user_id)
+    k.setPredicate("email", email, user_id)
+    k.setPredicate("mother", mother, user_id)
+    k.setPredicate("father", father, user_id)
+    k.setPredicate("dog", dog, user_id)
+    k.setPredicate("favcolor", favcolor, user_id)
+    k.setPredicate("favmovie", favmovie, user_id)
+    k.setPredicate("sign", sign, user_id)
+    k.setPredicate("haircolor", "brown", user_id)
+    k.setPredicate("eyecolor", "brown", user_id)
+    try:
+        sessionFile = file("users/"+user_id+".ses", "rb")
+        session = marshal.load(sessionFile)
+        sessionFile.close()
+        for pred,value in session.items():
+            k.setPredicate(pred, value, user_id)
+    except IOError:
+        print "No session data..."
     print "Welcome " +first_name+" "+last_name+ "!"
+
+def callback(phrase, listener, uid):
+    response = k.respond(phrase, uid)
+    print uid + ": " + phrase
+    print "0: " + response + "\n"
+    return response
+
+#                  #########################################
+############################################################
+#    Functions     #########################################
+
+class alarm(Thread):
+    def __init__(self, alarmOn, AlarmTimeSet, uid):
+        Thread.__init__(self)
+        self.alarmOn      = alarmOn
+        self.AlarmTimeSet = AlarmTimeSet
+        self.uid          = uid
+        
+    def run(self, alarmOn, AlarmTimeSet, uid):
+        if alarmOn == True:
+            not_executed = 1
+            AlHo  = AlarmTimeSet[:2]
+            print AlHo
+            AlMin = AlarmTimeSet[2:]
+            print AlMin
+            while(not_executed):
+                dt = list(time.localtime())
+                hour = "%s" % dt[3]
+                minute = "%s" % dt[4]
+                if hour == AlHo and minute == AlMin or debug_alarm == True:
+                    for i in xrange(3): winsound.Beep(2500,200)
+                    resp = "Good morning. I hope you slept well."
+                    print resp
+  
+debug_alarm = True
+
+
+#                  #########################################
+############################################################
+#    Sessions      #########################################
+
+buffer_size = 1024
+class sessioning(Thread):
+    def __init__(self, p_number, u_number):
+        Thread.__init__(self)
+        self.port = p_number
+        self.user = str(u_number)
+        print "Loading identity..."
+        try:
+            login(self.user)
+        except IOError:
+            print "User #"+self.user+" does not exist..."
+        alarm(True,"0712","Sir").start()
+         
+    def run (self):
+        server_socket = socket(AF_INET, SOCK_STREAM)
+        server_socket.bind(('localhost', self.port))
+        server_socket.listen(5)
+        print 'Waiting for connection...'
+        client_socket, client_address = server_socket.accept()
+        print self.user, client_address
+        while True:
+            data = client_socket.recv(buffer_size)
+            #print "Decrypting: ", data
+            data = decrypt(data)
+            if not data:
+                break
+            print self.user, client_address
+            client_socket.send(encrypt('%s: %s \n' % (client_address, data)))
+            machine_response = callback(data, '0', self.user)
+            client_socket.send(encrypt('%s %s \n' % ('', machine_response)))
+            if data=="terminate01":
+                session = k.getSessionData(self.user)
+                sessionFile = file("users/"+self.user+".ses", "wb")
+                marshal.dump(session, sessionFile)
+                sessionFile.close()
+        client_socket.close()
+        server_socket.close()
+
+p_number = 50885
+u_number = 1
+for i in xrange(30):
+    sessioning(p_number, u_number).start()
+    p_number+=1
+    u_number+=1
+
+
+#                  #########################################
+############################################################
+#    Personality   #########################################
+
+class personality ( Thread ):
+    global debug, k, time_run, entertainment
     
-login('1')
-while True: print k.respond(raw_input("> "))
+    def run ( self ):
+        time_run = 0
+        entertainment = 10
+        while True:
+            sleep(1)
+            time_run = time_run + 1
+            if int(time_run%60) == 0:
+                entertainment = entertainment - 0.01
+            if entertainment <= 9.5:
+                entertainment = entertainment + 0.50
+                resp = random_choice(["I'm bored... Tell me a story!", "I'm so bored...", "Hello?", "How are you?", "Hello? What are you doing?"])
+                print resp
+                
+print "Loading personality..."
+
+
+#                  #########################################
+############################################################
+#    Main Loop     #########################################
+
+display()
+
+if   debug == False:
+    while True:
+        time.sleep(10)
+        #listener = speech.listenforanything(callback)
+        #while listener.islistening():
+        #    time.sleep(.5)
+            
+elif debug == True:
+        #while True:
+        print 'Waiting for connection...'
+        client_socket, client_address = server_socket.accept()
+        print 'Client:', client_address
+        while True:
+            data = client_socket.recv(buffer_size)
+            print "Decrypting: ", data
+            data = decrypt(data)
+            if not data:
+                break
+            print 'Client:', client_address
+            client_socket.send(encrypt('%s: %s \n' % (client_address, data)))
+            machine_response = callback(data, '0')
+            client_socket.send(encrypt('%s %s \n' % ('Response: ', machine_response)))
+            print "Recieved: VS:", data, "\n"
+        client_socket.close()
+
+        server_socket.close()
+
