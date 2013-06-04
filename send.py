@@ -4,7 +4,7 @@ from sys import argv
 from os import system as cmd
 from crypt import en as encrypt
 from crypt import de as decrypt
-import threading
+import threading, Queue
 import speak
 
 host = 'localhost'
@@ -26,7 +26,9 @@ display="""          ***********************************************************
           *                        ver-0.02                           *
           *                    Instance: Maikuro                      *
           *************************************************************
-    """      
+    """
+
+speak.main("Hello")
 class ThreadClass(threading.Thread):
     def run(self):
             while True:
@@ -40,12 +42,26 @@ class ThreadClass(threading.Thread):
                 except:
                     pass
 
+class talk(threading.Thread):
+    def __init__ (self, q):
+        self.q = q
+        threading.Thread.__init__ (self)
+    
+    def run(self):
+        while True:
+            item = self.q.get()
+            #print item
+            speak.main(item)
+        
+main_queue = Queue.Queue()
+talkThread = talk(main_queue)
+talkThread.start()
+
 def display_temp():
     from os import system as cmd
     cmd("cls")
     print display
     print "User Port: " +str(port)
-
 
 def connect_(address):
     while True:
@@ -68,6 +84,7 @@ def start_send():
             data = client_socket.recv(buffer_size)
             display_temp()
             print decrypt(data), '\n'
+            main_queue.put(decrypt(data))
         else:
             pass
 
@@ -79,4 +96,4 @@ def __init__():
 
 __init__()
 
-client_socket.close()
+

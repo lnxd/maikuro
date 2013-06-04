@@ -34,6 +34,7 @@ import marshal
 import speak
 import winsound
 import plugins
+import dict_parse
 from time      import sleep
 from threading import Thread
 from socket    import *
@@ -55,8 +56,17 @@ except IOError:
     k.saveBrain("standard/standard.brn")
 
 k.setBotPredicate("name","Maikuro")
-
-
+k.setBotPredicate("master", "Alex")
+k.setBotPredicate("birthday", "June")
+k.setBotPredicate("birthplace", "Australia")
+k.setBotPredicate("favoriteband", "")
+k.setBotPredicate("favoritebook", "Harry Potter and the Goblet of Fire")
+k.setBotPredicate("favoritecolor", "red")
+k.setBotPredicate("favoritefood", "spaghetti")
+k.setBotPredicate("favoritemovie", "Hot Fuzz")
+k.setBotPredicate("favoritesong", "")
+k.setBotPredicate("for_fun", "extrapolate")
+k.setBotPredicate("gender", "male")
 
 def login(user_id):
     user_information = user_parse.read_user(user_id)
@@ -106,7 +116,9 @@ def login(user_id):
     print "Welcome " +first_name+" "+last_name+ "!"
 
 def callback(phrase, listener, uid):
-    response = k.respond(phrase, uid)
+    display()
+    response = k.respond(dict_parse.uk_us(phrase), uid)
+    response = dict_parse.us_uk(response)
     print uid + ": " + phrase
     print "0: " + response + "\n"
     return response
@@ -156,13 +168,18 @@ class sessioning(Thread):
             login(self.user)
         except IOError:
             print "User #"+self.user+" does not exist..."
+            return
         alarm(True,"0712","Sir").start()
          
     def run (self):
-        server_socket = socket(AF_INET, SOCK_STREAM)
-        server_socket.bind(('localhost', self.port))
-        server_socket.listen(5)
-        print 'Waiting for connection...'
+        try:
+            server_socket = socket(AF_INET, SOCK_STREAM)
+            server_socket.bind(('localhost', self.port))
+            server_socket.listen(5)
+            print 'Waiting for connection...'
+        except TypeError:
+            print "Could not start instance..."
+            return
         client_socket, client_address = server_socket.accept()
         print self.user, client_address
         while True:
@@ -185,7 +202,8 @@ class sessioning(Thread):
 
 p_number = 50885
 u_number = 1
-for i in xrange(30):
+for i in xrange(100):
+    display()
     sessioning(p_number, u_number).start()
     p_number+=1
     u_number+=1
