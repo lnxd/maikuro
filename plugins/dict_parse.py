@@ -1,3 +1,4 @@
+# -*- coding: cp1252 -*-
 uk = ["aeroplane","aesthetic","ageing","aluminium","amoeba","anaemia",
 "anaesthesia","analyse","analogue","annexe","apologise","archaeology",
 "armour","artefact","authorise","axe","behaviour",
@@ -48,16 +49,33 @@ us = ["airplane","esthetic","aging","aluminum","ameba","anemia",
 "theater","tranquility","traveled","traveler","traveling","tumor",
 "valour","vittle","vigour","whisky","woollen","yogurt", "jail"]
 
-save_us  = ["practise", "gaol"]
+save_us  = ["practise", "gaol", "storey"]
 save_uk  = ["aluminum"]
+
+short  = [" idk ", " brb" , " lol " ]
+long_  = [" I don't know ", " be right back ",  " haha "]
 
 alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 def save_alphabet(phrase):
     return [str(i) for i, c in enumerate(phrase) if c in alphabet]
 
-def uk_us(phrase):
+def tidy(phrase):
     saved_caps = save_alphabet(phrase)
+    for item in short:
+        phrase = phrase.lower().replace(item, long_[int(short.index(item))])
+    phraselist = list(phrase)
+    for i in saved_caps:
+        phraselist[int(i)] = phraselist[int(i)].upper()
+    return ''.join(phraselist)
+    
+
+def uk_us(phrase):
+    phrase = tidy(phrase)
+    saved_caps = save_alphabet(phrase)
+    #if "æ" in phrase.lower():
+    #    print "Found æ"
+    phrase = (phrase.lower()).replace("æ", "ae")
     for item in uk:
         if item in phrase.lower(): print "Found: " +item
         if item not in save_uk: phrase = phrase.lower().replace(item, us[int(uk.index(item))])
@@ -67,6 +85,7 @@ def uk_us(phrase):
     return ''.join(phraselist)
 
 def us_uk(phrase):
+    phrase = tidy(phrase)
     saved_caps = save_alphabet(phrase)
     for item in us:
         if item in phrase.lower(): print "Found: " +item
@@ -76,3 +95,5 @@ def us_uk(phrase):
         phraselist[int(i)] = phraselist[int(i)].upper()
     return ''.join(phraselist)
 
+if __name__ == "__main__":
+    print uk_us("Idæk thatæ guy wasæ talæking about, brb!")

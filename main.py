@@ -15,7 +15,7 @@ def display(noclear=False):
           *                                                           *
           *                          Alex                             *
           *                                                           *
-          *                        ver-0.02                           *
+          *                        ver-0.04                           *
           *                                                           *
           *                    Instance: Maikuro                      *
           *                                                           *
@@ -24,6 +24,13 @@ def display(noclear=False):
         
 display()
 print "Loading..."
+print "Building structure..."
+from sys import path as sypath
+sypath.append('..')
+sypath.append('processes')
+sypath.append('plugins')
+
+
 print "Importing module..."
 
 import aiml
@@ -35,6 +42,12 @@ import speak
 import winsound
 import plugins
 import dict_parse
+import weather
+import time_pack
+import g_tools
+import ipget
+import googles
+import variable
 from time      import sleep
 from threading import Thread
 from socket    import *
@@ -117,8 +130,18 @@ def login(user_id):
 
 def callback(phrase, listener, uid):
     display()
-    response = k.respond(dict_parse.uk_us(phrase), uid)
-    response = dict_parse.us_uk(response)
+    phrase = dict_parse.uk_us(phrase)
+    try:
+        print "[E:%s] [Question: %s] [Compound: %s] [Complex: %s] [%s]" % (entertainment, g_tools.grm_count_ques(phrase), g_tools.grm_count_compound(phrase), g_tools.grm_count_complex(phrase),  g_tools.grm_count_pronouns(phrase))
+        print g_tools.grm_part(phrase)
+    except:
+        pass
+    var = command(phrase)
+    if var!=False:
+        response = var
+    elif var==False:
+        response = k.respond(phrase, uid)
+        response = dict_parse.us_uk(response)
     print uid + ": " + phrase
     print "0: " + response + "\n"
     return response
@@ -169,7 +192,7 @@ class sessioning(Thread):
         except IOError:
             print "User #"+self.user+" does not exist..."
             return
-        alarm(True,"0712","Sir").start()
+        alarm(True,"2353","Sir").start()
          
     def run (self):
         try:
@@ -202,7 +225,7 @@ class sessioning(Thread):
 
 p_number = 50885
 u_number = 1
-for i in xrange(100):
+for i in xrange(5):
     display()
     sessioning(p_number, u_number).start()
     p_number+=1
@@ -236,32 +259,63 @@ print "Loading personality..."
 ############################################################
 #    Main Loop     #########################################
 
+def command(phrase):
+    ui_set = set(phrase.split())
+    if (len(ui_set.intersection(variable.loopKey2)) >= 3 and "what" in ui_set) or phrase in variable.loopVar2:
+        return weather.weatherA()
+
+    elif (len(ui_set.intersection(variable.loopKey3)) >= 3 and ("what" or "should")) or  phrase in variable.loopVar3:
+        return weather.weatherB()
+
+    elif (len(ui_set.intersection(variable.loopKey5)) >= 3 and "what" in ui_set) or phrase in variable.loopVar5:
+        return time_pack.time()
+
+    elif "what" in phrase and "date" in phrase or phrase in variable.loopVar6:
+        return time_pack.date()
+
+    elif "what" in phrase and "day" in phrase or phrase in variable.loopVar7:
+        return time_pack.day()
+    
+    elif ("what" or "whats" or "what's") and "external" and ("your" or "Maikuro") and "ip" in phrase.lower():
+        if "internal" not in phrase:
+            try:
+                return ipget.external_ip()
+            except:
+                return "I do not currently have access to the internet."
+            
+    elif ("what" or "whats" or "what's") and "internal" and ("your" or "Maikuro") and "ip" in phrase.lower():
+        if "external" not in phrase:
+            return ipget.internal_ip()
+        
+    elif "google" in phrase and "search" in phrase:
+        query = phrase.replace("google","")
+        query = query.replace("search",'')
+        query = query.replace('for ','')
+        try:
+            return googles.search(query, True).decode('utf-8')
+            if spe == True:
+                sleep(15)
+            else:
+                pass
+        except:
+            try:
+                if spe == True:
+                    sleep(15)
+                else:
+                    pass
+                return googles.search(query, False).decode('utf-8')
+            except:
+                return "Failed to retrieve data..."
+            
+    elif phrase == ('generate password'):
+        return generate_password.gen_password()
+    
+    else:
+        return False
+    
+
 display()
 
-if   debug == False:
-    while True:
-        time.sleep(10)
-        #listener = speech.listenforanything(callback)
-        #while listener.islistening():
-        #    time.sleep(.5)
-            
-elif debug == True:
-        #while True:
-        print 'Waiting for connection...'
-        client_socket, client_address = server_socket.accept()
-        print 'Client:', client_address
-        while True:
-            data = client_socket.recv(buffer_size)
-            print "Decrypting: ", data
-            data = decrypt(data)
-            if not data:
-                break
-            print 'Client:', client_address
-            client_socket.send(encrypt('%s: %s \n' % (client_address, data)))
-            machine_response = callback(data, '0')
-            client_socket.send(encrypt('%s %s \n' % ('Response: ', machine_response)))
-            print "Recieved: VS:", data, "\n"
-        client_socket.close()
-
-        server_socket.close()
+while True:
+    sleep(0.5)
 

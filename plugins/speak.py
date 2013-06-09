@@ -1,11 +1,15 @@
-from os import system as cmd
+import getopt, sys, codecs, pyttsx
 
-def speak(info, sound_on):
-    info = info.replace(":)",'')
-    info = info.replace(":(",'')
-    info = info.replace(":-)",'')
-    info = info.replace(":-(",'')
-    if sound_on == True:
-        from subprocess import Popen, PIPE, call
-        voice = Popen(["/usr/bin/espeak", "-v", "en+f4", "-p", "0", "-s", "150", "--stdout", "--", info], stdout=PIPE)
-        call(["paplay"], stdin=voice.stdout)
+def ReadTheStringAloud(voiceName,voiceRate,speechString):
+    engine = pyttsx.init()
+    engine.setProperty('rate', engine.getProperty('rate')+int(voiceRate))
+    voices = engine.getProperty('voices')
+    engine.setProperty('voice', "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\IVONA Voice Brian22")
+    engine.say(speechString)
+    engine.runAndWait()
+    
+def main(words):
+    voiceName = "IVONA Brian - British English male voice [22kHz]"
+    voiceRate = -10
+    s = words
+    ReadTheStringAloud(voiceName,voiceRate,s)

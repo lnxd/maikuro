@@ -1,4 +1,4 @@
-w_ques   = (["what", "who", "when", "where", "why", "how", "is it"])
+w_ques   = (["what", "what's", "who", "who's", "when", "when's", "where", "where's", "why", "why's", "how", "how's", "is it"])
 w_quesP  = (["wherefore", "whatever", "whom", "whose", "wherewith", "which",
              "wherewith", "whither", "whence", "really"])
 def grm_count_ques(text):

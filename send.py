@@ -1,3 +1,8 @@
+from sys import path as sypath
+sypath.append('..')
+sypath.append('processes')
+sypath.append('plugins')
+
 from socket import *
 from time import sleep
 from sys import argv
@@ -8,10 +13,12 @@ import threading, Queue
 import speak
 
 host = 'localhost'
-port = int(argv[1])
+try:
+    port = int(argv[1])
+except IndexError:
+    port = 50885
 address = (host, port)
 buffer_size = 1024
-
 
 client_socket = socket(AF_INET, SOCK_STREAM)
 
@@ -28,17 +35,11 @@ display="""          ***********************************************************
           *************************************************************
     """
 
-speak.main("Hello")
 class ThreadClass(threading.Thread):
     def run(self):
             while True:
                 try:
-                    sleep(1)
-                    decrypt(client_socket.recv(buffer_size))
-                    print "Bot: " % phrase
-                    print "Test..."
-                    print phrase
-                    speak.main(phrase)
+                    client_socket.recv(buffer_size)
                 except:
                     pass
 
@@ -50,7 +51,6 @@ class talk(threading.Thread):
     def run(self):
         while True:
             item = self.q.get()
-            #print item
             speak.main(item)
         
 main_queue = Queue.Queue()
@@ -95,5 +95,3 @@ def __init__():
         connect_(address)
 
 __init__()
-
-
