@@ -2,6 +2,7 @@ from sys import path as sypath
 sypath.append('..')
 sypath.append('processes')
 sypath.append('plugins')
+sypath.append('extensions')
 
 from socket import *
 from time import sleep
@@ -16,7 +17,7 @@ host = 'localhost'
 try:
     port = int(argv[1])
 except IndexError:
-    port = 50885
+    port = 50897
 address = (host, port)
 buffer_size = 1024
 
@@ -30,7 +31,7 @@ display="""          ***********************************************************
           *          | |  | || (_| || ||   < | |_| || |  | (_) |      *
           *          \_|  |_/ \__,_||_||_|\_\ \__,_||_|   \___/       *
           *                                                           *
-          *                        ver-0.02                           *
+          *                        ver-0.06                           *
           *                    Instance: Maikuro                      *
           *************************************************************
     """

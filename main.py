@@ -15,7 +15,7 @@ def display(noclear=False):
           *                                                           *
           *                          Alex                             *
           *                                                           *
-          *                        ver-0.04                           *
+          *                        ver-0.06                           *
           *                                                           *
           *                    Instance: Maikuro                      *
           *                                                           *
@@ -29,7 +29,7 @@ from sys import path as sypath
 sypath.append('..')
 sypath.append('processes')
 sypath.append('plugins')
-
+sypath.append('extensions')
 
 print "Importing module..."
 
@@ -62,11 +62,11 @@ k = aiml.Kernel()
 
 print "Loading brain..."
 try:
-    k.loadBrain("standard/standard.brn")
+    k.loadBrain("brain/standard.brn")
 except IOError:
-    k.learn("std-startup.xml")
-    k.respond("LOAD AIML B")
-    k.saveBrain("standard/standard.brn")
+    k.learn("brain.ax")
+    k.respond("LOAD MAIN BRAIN")
+    k.saveBrain("brain/standard.brn")
 
 k.setBotPredicate("name","Maikuro")
 k.setBotPredicate("master", "Alex")
@@ -132,7 +132,7 @@ def callback(phrase, listener, uid):
     display()
     phrase = dict_parse.uk_us(phrase)
     try:
-        print "[E:%s] [Question: %s] [Compound: %s] [Complex: %s] [%s]" % (entertainment, g_tools.grm_count_ques(phrase), g_tools.grm_count_compound(phrase), g_tools.grm_count_complex(phrase),  g_tools.grm_count_pronouns(phrase))
+        print "[Question: %s] [Compound: %s] [Complex: %s] [%s]" % (g_tools.grm_count_ques(phrase), g_tools.grm_count_compound(phrase), g_tools.grm_count_complex(phrase),  g_tools.grm_count_pronouns(phrase))
         print g_tools.grm_part(phrase)
     except:
         pass
@@ -225,7 +225,7 @@ class sessioning(Thread):
 
 p_number = 50885
 u_number = 1
-for i in xrange(5):
+for i in xrange(30):
     display()
     sessioning(p_number, u_number).start()
     p_number+=1
@@ -267,7 +267,7 @@ def command(phrase):
     elif (len(ui_set.intersection(variable.loopKey3)) >= 3 and ("what" or "should")) or  phrase in variable.loopVar3:
         return weather.weatherB()
 
-    elif (len(ui_set.intersection(variable.loopKey5)) >= 3 and "what" in ui_set) or phrase in variable.loopVar5:
+    elif (len(ui_set.intersection(variable.loopKey5)) >= 2 and "what" in ui_set or phrase in variable.loopVar5) or phrase in variable.loopVar5:
         return time_pack.time()
 
     elif "what" in phrase and "date" in phrase or phrase in variable.loopVar6:
