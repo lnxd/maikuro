@@ -15,7 +15,7 @@ def display(noclear=False):
           *                                                           *
           *                          Alex                             *
           *                                                           *
-          *                        ver-0.06                           *
+          *                       ver-pr0.05                          *
           *                                                           *
           *                    Instance: Maikuro                      *
           *                                                           *
@@ -48,7 +48,9 @@ import g_tools
 import ipget
 import googles
 import variable
+import thread
 from time      import sleep
+from time import localtime
 from threading import Thread
 from socket    import *
 from crypt     import en as encrypt
@@ -150,29 +152,18 @@ def callback(phrase, listener, uid):
 ############################################################
 #    Functions     #########################################
 
-class alarm(Thread):
-    def __init__(self, alarmOn, AlarmTimeSet, uid):
-        Thread.__init__(self)
-        self.alarmOn      = alarmOn
-        self.AlarmTimeSet = AlarmTimeSet
-        self.uid          = uid
-        
-    def run(self, alarmOn, AlarmTimeSet, uid):
-        if alarmOn == True:
-            not_executed = 1
-            AlHo  = AlarmTimeSet[:2]
-            print AlHo
-            AlMin = AlarmTimeSet[2:]
-            print AlMin
-            while(not_executed):
-                dt = list(time.localtime())
-                hour = "%s" % dt[3]
-                minute = "%s" % dt[4]
-                if hour == AlHo and minute == AlMin or debug_alarm == True:
-                    for i in xrange(3): winsound.Beep(2500,200)
-                    resp = "Good morning. I hope you slept well."
-                    print resp
-  
+def alarm_start(_hour, _minute, client_socket):
+    not_executed = 1
+    while(not_executed):
+        sleep(10)
+        dt = list(localtime())
+        hour = dt[3]
+        minute = dt[4]
+        client_socket.send(encrypt('Count. \n'))
+        if hour == _hour and minute == _minute:
+            client_socket.send(encrypt('Wake up. \n'))
+            not_executed = 0
+
 debug_alarm = True
 
 
@@ -205,6 +196,7 @@ class sessioning(Thread):
             return
         client_socket, client_address = server_socket.accept()
         print self.user, client_address
+        thread.start_new_thread(alarm_start, (22, 50, client_socket))
         while True:
             data = client_socket.recv(buffer_size)
             #print "Decrypting: ", data
@@ -237,6 +229,7 @@ for i in xrange(30):
 #    Personality   #########################################
 
 class personality ( Thread ):
+    # Gets bored based on time spent alone, and sends out a message
     global debug, k, time_run, entertainment
     
     def run ( self ):
@@ -267,7 +260,7 @@ def command(phrase):
     elif (len(ui_set.intersection(variable.loopKey3)) >= 3 and ("what" or "should")) or  phrase in variable.loopVar3:
         return weather.weatherB()
 
-    elif (len(ui_set.intersection(variable.loopKey5)) >= 2 and "what" in ui_set or phrase in variable.loopVar5) or phrase in variable.loopVar5:
+    elif (len(ui_set.intersection(variable.loopKey5)) >= 3 and "what" in ui_set) or phrase in variable.loopVar5:
         return time_pack.time()
 
     elif "what" in phrase and "date" in phrase or phrase in variable.loopVar6:

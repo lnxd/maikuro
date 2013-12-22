@@ -15,7 +15,7 @@ loopKey2 = (["weather",
 loopVar3 = ["wear",
             "what should I wear",
             "wear what",
-            "what should i wear"]
+            "what should i where"]
 loopKey3 = (["wear",
              "should",
              "pants or shorts",
@@ -37,6 +37,18 @@ loopVar4 = ["external ip",
             "what my external ip",
             "what is my external ip",
             "what is my ip"]
+loopKey4 = (["external ip",
+             "get",
+             "ip",
+             "retreive",
+             "adress"])
+
+loopVar5 = ["time",
+            "whats the time",
+            "what's the time",
+            "what the time",
+            "what time is it"
+            "what is the time"]
 
 loopKey5 = (["time",
             "jikan",
@@ -45,11 +57,6 @@ loopKey5 = (["time",
             "now",
             "right",
             "the"])
-loopVar5 = ["what time is it",
-            "what is the time",
-            "what's the time",
-            "whats the time",
-            "what the time"]
 
 loopVar6 = ["date",
             "whats the date",

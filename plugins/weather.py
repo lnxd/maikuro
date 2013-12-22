@@ -25,7 +25,3 @@ def weatherB():
             return "Today should reach a high of %s degrees celcius and a minimum of %s. \nI have no recommendations on what you should wear." % (forecast_high, forecast_low)
     except:
         return "Sorry, I need an active internet connection to tell you the weather."
-
-if __name__ == "__main__":
-    for i in OPWeatherUrl:
-        print i
